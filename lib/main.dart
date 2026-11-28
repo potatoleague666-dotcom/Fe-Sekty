@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:project/screens/home_screen/home_screen.dart';
 import 'package:project/screens/login_screen/login_screen.dart';
 import 'package:project/screens/onboarding_screen/onboarding.dart';
 import 'package:project/screens/sign_in/change_password.dart';
@@ -27,6 +28,7 @@ class MyApp extends StatelessWidget {
         AppRoutes.splashRouteName: (context) => SplashScreen(),
         AppRoutes.onboarding: (context) => OnboardingScreen(),
         AppRoutes.welcomeRouteName: (context) => WelcomeScreen(),
+        AppRoutes.homeRouteName: (context) => HomeScreen(),
         AppRoutes.loginRouteName: (context) => LoginScreen(),
         AppRoutes.signInRouteName: (context) => SignIn(),
         AppRoutes.subSignInRouteName: (context) => SubSignIn(),

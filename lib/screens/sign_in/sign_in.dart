@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:project/services/auth_service.dart';
 import 'package:project/utils/resources/app_color.dart';
 import 'package:project/utils/resources/app_routes.dart';
 import 'package:project/widgets/custom_elevated_button.dart';
@@ -16,6 +17,7 @@ class _SignInState extends State<SignIn> {
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _loading = false;
 
   @override
   void dispose() {
@@ -24,14 +26,29 @@ class _SignInState extends State<SignIn> {
     super.dispose();
   }
 
-  void _signIn() {
+  Future<void> _signIn() async {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
+    setState(() => _loading = true);
+    final result = await AuthService.instance.login(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
+    if (!mounted) return;
+    setState(() => _loading = false);
 
-    debugPrint('Signed In: $email | $password');
+    if (result.isSuccess) {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        AppRoutes.homeRouteName,
+        (route) => false,
+      );
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(result.error!)));
+    }
   }
 
   String? _validateEmail(String? value) {
@@ -121,6 +138,7 @@ class _SignInState extends State<SignIn> {
                 CustomElevatedButton(
                   text: " Sign In",
                   onPressed: _signIn,
+                  isLoading: _loading,
                 ),
                 SizedBox(height: height * 0.02),
                 Padding(

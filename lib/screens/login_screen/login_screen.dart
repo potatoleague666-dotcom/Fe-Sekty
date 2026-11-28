@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:project/services/auth_service.dart';
 import 'package:project/utils/resources/app_assets.dart';
 import 'package:project/utils/resources/app_color.dart';
 import 'package:project/utils/resources/app_routes.dart';
@@ -20,6 +21,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _loading = false;
 
   @override
   void dispose() {
@@ -31,19 +33,51 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _register() {
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _register() async {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
-    final firstName = _firstNameController.text.trim();
-    final lastName = _lastNameController.text.trim();
-    final phone = _phoneController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
-    debugPrint(
-      'Registered: $firstName $lastName | $phone | $email | $password',
+    setState(() => _loading = true);
+
+    final auth = AuthService.instance;
+    final result = await auth.register(
+      firstName: _firstNameController.text.trim(),
+      lastName: _lastNameController.text.trim(),
+      email: email,
+      password: password,
     );
+    if (!mounted) return;
+
+    if (!result.isSuccess) {
+      setState(() => _loading = false);
+      _showMessage(result.error!);
+      return;
+    }
+
+    // Register does not return tokens, so log in with the same credentials.
+    final login = await auth.login(email, password);
+    if (!mounted) return;
+    setState(() => _loading = false);
+
+    if (login.isSuccess) {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        AppRoutes.homeRouteName,
+        (route) => false,
+      );
+    } else {
+      _showMessage('Account created. Please sign in. (${login.error})');
+      Navigator.pushNamed(context, AppRoutes.signInRouteName);
+    }
   }
 
   String? _validateName(String? value, String label) {
@@ -168,6 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     CustomElevatedButton(
                       text: "Register",
                       onPressed: _register,
+                      isLoading: _loading,
                     ),
                     const SizedBox(height: 12),
                     Row(
