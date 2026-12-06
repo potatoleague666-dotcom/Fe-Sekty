@@ -109,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _validatePassword(String? value) {
     final text = value ?? '';
     if (text.isEmpty) return 'Please enter password';
-    if (text.length < 8 || !RegExp(r'[A-Z]').hasMatch(text) || !RegExp(r'\\d').hasMatch(text)) {
+    if (text.length < 8 || !RegExp(r'[A-Z]').hasMatch(text) || !RegExp(r'\d').hasMatch(text)) {
       return 'Use at least 8 characters, one uppercase letter and one number';
     }
     return null;
