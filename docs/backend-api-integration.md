@@ -1,6 +1,6 @@
 # Fe Sekty Mobile API integration
 
-The Flutter application uses the existing ABP/OpenIddict backend. The backend owns authentication, authorization, validation, persistence, trip state, seat availability, and emergency records. Flutter should not write directly to SQL Server.
+The Flutter application uses the existing ABP/OpenIddict backend. The backend owns authentication, authorization, validation, persistence, trip state, seat availability, and emergency records. Flutter should not write directly to SQL Server. Sign-up is handled by the phone-aware web-auth controller at `/api/v1/auth/register`; this is the shared account-registration contract for mobile and Dashboard and returns the full name, e-mail and phone in its response.
 
 ## Base addresses
 
@@ -15,7 +15,7 @@ Production must use HTTPS. Do not deploy the development HTTP URL.
 
 `AuthService.instance` handles:
 - `GET /api/mobile/v1/system/ping`
-- `POST /api/mobile/v1/auth/register`
+- `POST /api/v1/auth/register` (mobile sign-up; includes phone number)
 - `POST /connect/token` with `grant_type=password`
 - `POST /connect/token` with `grant_type=refresh_token`
 - `GET /api/mobile/v1/profile/me`
@@ -102,3 +102,19 @@ Do not point DbMigrator at the only production database copy before taking and v
 - Expire an access token and confirm one refresh/retry succeeds; invalidate the refresh token and confirm the app returns to login.
 
 These are test instructions, not claims that the test run has already happened.
+
+
+## Sign-up request used by Flutter
+
+The registration screen calls `POST /api/v1/auth/register` with:
+
+```json
+{
+  "fullName": "First Last",
+  "email": "student@example.com",
+  "phone": "01012345678",
+  "password": "StrongPass1"
+}
+```
+
+The backend normalizes and persists the phone number on the ABP Identity user. Password policy is at least 8 characters with one uppercase letter and one digit. After a successful registration the Flutter app signs in using the same e-mail and password through OpenIddict.
