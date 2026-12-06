@@ -64,7 +64,7 @@ A student must be verified before booking. Seat reservation is done atomically i
 - `GET /api/mobile/v1/notifications`
 - `POST /api/mobile/v1/notifications/{id}/read`
 - `POST /api/mobile/v1/complaints`
-- `POST /api/mobile/v1/reviews`
+- `POST /api/mobile/v1/reviews` — include `targetUserId` when a driver reviews a particular completed passenger; passenger reviews target the trip's driver.
 - `POST /api/mobile/v1/emergency`
 
 Emergency requests require valid latitude/longitude. When a trip ID is supplied, the caller must be the trip driver or one of its riders. The alert is stored and administrator notifications are created.
@@ -81,7 +81,7 @@ Emergency requests require valid latitude/longitude. When a trip ID is supplied,
 
 ## Required development setup
 
-Start the backend from the solution's `src/FeSekty.Web` directory in Development mode on port 5000. Start SQL Server LocalDB/SQL Server and run `FeSekty.DbMigrator` against the selected development database to apply EF Core migrations. Then run Flutter with its normal launch command or the Android emulator API override above.
+Start the backend from the solution's `src/FeSekty.Web` directory in Development mode listening on `0.0.0.0:5000` so the Android emulator can reach the host. Keep the server's internal token endpoint URL configured as `http://localhost:5000`. Start SQL Server LocalDB/SQL Server and run `FeSekty.DbMigrator` against the selected development database to apply EF Core migrations. Then run Flutter with its normal launch command or the Android emulator API override above.
 
 Do not point DbMigrator at the only production database copy before taking and verifying a backup.
 
