@@ -74,6 +74,69 @@ class AuthService {
     }
   }
 
+  // ------------------------------------------------------- password reset
+
+  Future<AuthResult> checkPasswordResetEmail(String email) async {
+    try {
+      final r = await _dio.post(
+        '/api/v1/auth/password/check-email',
+        data: {'email': email.trim()},
+      );
+      return AuthResult.ok(_unwrapResponse(r.data));
+    } on DioException catch (e) {
+      return AuthResult.fail(_apiError(e));
+    }
+  }
+
+  Future<AuthResult> sendPasswordResetCode(String email) async {
+    try {
+      final r = await _dio.post(
+        '/api/v1/auth/password/send-code',
+        data: {'email': email.trim()},
+      );
+      return AuthResult.ok(_unwrapResponse(r.data));
+    } on DioException catch (e) {
+      return AuthResult.fail(_apiError(e));
+    }
+  }
+
+  Future<AuthResult> verifyPasswordResetCode({
+    required String email,
+    required String code,
+  }) async {
+    try {
+      final r = await _dio.post(
+        '/api/v1/auth/password/verify-code',
+        data: {'email': email.trim(), 'code': code.trim()},
+      );
+      return AuthResult.ok(_unwrapResponse(r.data));
+    } on DioException catch (e) {
+      return AuthResult.fail(_apiError(e));
+    }
+  }
+
+  Future<AuthResult> resetPassword({
+    required String resetToken,
+    required String newPassword,
+  }) async {
+    try {
+      final r = await _dio.post(
+        '/api/v1/auth/password/reset',
+        data: {'resetToken': resetToken, 'newPassword': newPassword},
+      );
+      return AuthResult.ok(_unwrapResponse(r.data));
+    } on DioException catch (e) {
+      return AuthResult.fail(_apiError(e));
+    }
+  }
+
+  Map<String, dynamic>? _unwrapResponse(dynamic value) {
+    if (value is! Map) return null;
+    final data = value['data'];
+    if (data is Map) return Map<String, dynamic>.from(data);
+    return Map<String, dynamic>.from(value);
+  }
+
   // --------------------------------------------------------------- login
   Future<AuthResult> login(String userNameOrEmail, String password) async {
     try {
