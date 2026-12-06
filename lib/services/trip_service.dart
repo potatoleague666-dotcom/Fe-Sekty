@@ -369,6 +369,7 @@ class TripService {
     required String tripId,
     required int rating,
     required String comment,
+    String? targetUserId,
   }) =>
       _post(
         '/api/mobile/v1/reviews',
@@ -376,6 +377,8 @@ class TripService {
           'tripId': tripId,
           'rating': rating,
           'comment': comment.trim(),
+          if (targetUserId != null && targetUserId.isNotEmpty)
+            'targetUserId': targetUserId,
         },
       );
 
