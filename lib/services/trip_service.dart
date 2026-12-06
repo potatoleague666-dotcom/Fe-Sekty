@@ -45,7 +45,11 @@ class TripService {
     } on DioException catch (error) {
       if (error.response?.statusCode == 401 &&
           await AuthService.instance.refresh()) {
-        return request();
+        try {
+          return await request();
+        } on DioException catch (retryError) {
+          throw _toTripException(retryError);
+        }
       }
       throw _toTripException(error);
     }
