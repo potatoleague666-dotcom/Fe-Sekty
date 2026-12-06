@@ -48,21 +48,27 @@ class AuthService {
   Future<AuthResult> register({
     required String firstName,
     required String lastName,
+    required String phone,
     required String email,
     required String password,
   }) async {
     try {
       final r = await _dio.post(
-        ApiConfig.registerPath,
+        '/api/v1/auth/register',
         data: {
-          'userName': email,
-          'emailAddress': email,
+          'fullName': '$firstName $lastName'.trim(),
+          'email': email.trim().toLowerCase(),
+          'phone': phone.trim(),
           'password': password,
-          'name': firstName,
-          'surname': lastName,
         },
       );
-      return AuthResult.ok(Map<String, dynamic>.from(r.data));
+      final response = Map<String, dynamic>.from(r.data as Map);
+      final data = response['data'];
+      return AuthResult.ok(
+        data is Map
+            ? Map<String, dynamic>.from(data)
+            : response,
+      );
     } on DioException catch (e) {
       return AuthResult.fail(_apiError(e));
     }
