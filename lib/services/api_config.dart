@@ -20,7 +20,7 @@ abstract final class ApiConfig {
       'openid profile email roles offline_access FeSekty';
 
   static const String pingPath = '/api/mobile/v1/system/ping';
-  static const String registerPath = '/api/mobile/v1/auth/register';
+  static const String registerPath = '/api/v1/auth/register';
   static const String tokenPath = '/connect/token';
   static const String mePath = '/api/mobile/v1/profile/me';
 }

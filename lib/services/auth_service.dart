@@ -48,24 +48,93 @@ class AuthService {
   Future<AuthResult> register({
     required String firstName,
     required String lastName,
+    required String phone,
     required String email,
     required String password,
   }) async {
     try {
       final r = await _dio.post(
-        ApiConfig.registerPath,
+        '/api/v1/auth/register',
         data: {
-          'userName': email,
-          'emailAddress': email,
+          'fullName': '$firstName $lastName'.trim(),
+          'email': email.trim().toLowerCase(),
+          'phone': phone.trim(),
           'password': password,
-          'name': firstName,
-          'surname': lastName,
         },
       );
-      return AuthResult.ok(Map<String, dynamic>.from(r.data));
+      final response = Map<String, dynamic>.from(r.data as Map);
+      final data = response['data'];
+      return AuthResult.ok(
+        data is Map
+            ? Map<String, dynamic>.from(data)
+            : response,
+      );
     } on DioException catch (e) {
       return AuthResult.fail(_apiError(e));
     }
+  }
+
+  // ------------------------------------------------------- password reset
+
+  Future<AuthResult> checkPasswordResetEmail(String email) async {
+    try {
+      final r = await _dio.post(
+        '/api/v1/auth/password/check-email',
+        data: {'email': email.trim()},
+      );
+      return AuthResult.ok(_unwrapResponse(r.data));
+    } on DioException catch (e) {
+      return AuthResult.fail(_apiError(e));
+    }
+  }
+
+  Future<AuthResult> sendPasswordResetCode(String email) async {
+    try {
+      final r = await _dio.post(
+        '/api/v1/auth/password/send-code',
+        data: {'email': email.trim()},
+      );
+      return AuthResult.ok(_unwrapResponse(r.data));
+    } on DioException catch (e) {
+      return AuthResult.fail(_apiError(e));
+    }
+  }
+
+  Future<AuthResult> verifyPasswordResetCode({
+    required String email,
+    required String code,
+  }) async {
+    try {
+      final r = await _dio.post(
+        '/api/v1/auth/password/verify-code',
+        data: {'email': email.trim(), 'code': code.trim()},
+      );
+      return AuthResult.ok(_unwrapResponse(r.data));
+    } on DioException catch (e) {
+      return AuthResult.fail(_apiError(e));
+    }
+  }
+
+  Future<AuthResult> resetPassword({
+    required String resetToken,
+    required String newPassword,
+  }) async {
+    try {
+      final r = await _dio.post(
+        '/api/v1/auth/password/reset',
+        data: {'resetToken': resetToken, 'newPassword': newPassword},
+      );
+      return AuthResult.ok(_unwrapResponse(r.data));
+    } on DioException catch (e) {
+      return AuthResult.fail(_apiError(e));
+    }
+  }
+
+  Map<String, dynamic>? _unwrapResponse(dynamic value) {
+    if (value is! Map) return null;
+    final data = value['data'];
+    if (data is Map) return Map<String, dynamic>.from(data);
+    return Map<String, dynamic>.from(value);
   }
 
   // --------------------------------------------------------------- login

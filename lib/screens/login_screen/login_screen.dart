@@ -52,6 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final result = await auth.register(
       firstName: _firstNameController.text.trim(),
       lastName: _lastNameController.text.trim(),
+      phone: _phoneController.text.trim(),
       email: email,
       password: password,
     );
@@ -108,7 +109,9 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _validatePassword(String? value) {
     final text = value ?? '';
     if (text.isEmpty) return 'Please enter password';
-    if (text.length < 6) return 'Password must be at least 6 characters';
+    if (text.length < 8 || !RegExp(r'[A-Z]').hasMatch(text) || !RegExp(r'\d').hasMatch(text)) {
+      return 'Use at least 8 characters, one uppercase letter and one number';
+    }
     return null;
   }
 
